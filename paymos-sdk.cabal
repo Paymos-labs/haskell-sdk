@@ -1,0 +1,102 @@
+cabal-version:      3.0
+name:               paymos-sdk
+version:            1.0.0.0
+synopsis:           Official Haskell SDK for the Paymos custodial crypto payment gateway API
+description:
+  Official Haskell SDK for the Paymos custodial crypto payment gateway Merchant API
+  (<https://paymos.io>, <https://paymos.io/docs/server-sdks>).
+
+  Paymos is a custodial crypto payment processor accepting 4 stablecoins
+  (@USDT@, @USDC@, @USD1@, @DAI@) and 1 gold-backed asset (@XAUT@) across 13 mainnet
+  deposit networks (@TRC20@, @ERC20@, @BEP20@, @POLYGON@, @ARBITRUM@, @OPTIMISM@,
+  @BASE@, @TON@, @AVAX@, @SOL@, @NEAR@, @PLASMA@, @SUI@) and 11 withdrawal networks
+  (@NEAR@ and @SUI@ are deposit-only) into a unified merchant balance per asset.
+  Standard incoming processing fee is 1.0% (0.3% on request), with no Paymos
+  withdrawal commission and subsidised payout network fees.
+
+  Both Sandbox (@pk_test_*@ \/ @rk_test_*@) and Production (@pk_live_*@ \/ @rk_live_*@)
+  credentials use the single API origin <https://api.paymos.io>.
+
+  Key features:
+
+  * Canonical HMAC-SHA256 request signing (@X-Request-Timestamp@ and @Authorization@)
+    and RFC 3986 query canonicalization ("Paymos.Crypto").
+  * Fail-closed @X-Webhook-Signature@ verification over exact raw @ByteString@ bodies
+    with dual-@v1@ secret rotation and constant-time comparison ("Paymos.Webhook").
+  * Strict HTTPS-only anti-SSRF base URL, request path, decimal amount, and UTF-16
+    length validation ("Paymos.Validation").
+  * Typed Merchant API client ("Paymos.Client", "Paymos.Types") for invoices, refunds,
+    balances, and server time with disabled HTTP redirects, bounded response reads,
+    RFC 9457 Problem Details parsing, and safe retries.
+
+homepage:           https://paymos.io
+bug-reports:        https://github.com/Paymos-labs/haskell-sdk/issues
+license:            MIT
+license-file:       LICENSE
+author:             Paymos Labs
+maintainer:         support@paymos.io
+copyright:          Copyright (c) 2026 Paymos Labs
+category:           Web, Finance
+build-type:         Simple
+extra-doc-files:
+  README.md
+  CHANGELOG.md
+tested-with:        GHC == 9.4.8, GHC == 9.6.6, GHC == 9.8.4
+
+source-repository head
+  type:     git
+  location: https://github.com/Paymos-labs/haskell-sdk.git
+
+common warnings
+  ghc-options:
+    -Wall
+    -Wcompat
+    -Widentities
+    -Wincomplete-record-updates
+    -Wincomplete-uni-patterns
+    -Wpartial-fields
+    -Wredundant-constraints
+
+library
+  import:           warnings
+  hs-source-dirs:   src
+  default-language: Haskell2010
+  exposed-modules:
+    Paymos
+    Paymos.Client
+    Paymos.Crypto
+    Paymos.Types
+    Paymos.Validation
+    Paymos.Webhook
+  build-depends:
+    , aeson >= 2.1 && < 2.3
+    , base >= 4.17 && < 5
+    , base16-bytestring >= 1.0 && < 1.1
+    , base64-bytestring >= 1.2 && < 1.3
+    , bytestring >= 0.11 && < 0.13
+    , case-insensitive >= 1.2 && < 1.3
+    , containers >= 0.6 && < 0.8
+    , crypton >= 0.34 && < 1.1
+    , http-client >= 0.7 && < 0.8
+    , http-client-tls >= 0.3.6.2 && < 0.5
+    , http-types >= 0.12 && < 0.13
+    , memory >= 0.18 && < 0.19
+    , network-uri >= 2.6 && < 2.7
+    , text >= 2.0 && < 2.2
+    , time >= 1.12 && < 1.15
+
+test-suite paymos-sdk-test
+  import:           warnings
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Spec.hs
+  default-language: Haskell2010
+  build-depends:
+    , aeson >= 2.1 && < 2.3
+    , base >= 4.17 && < 5
+    , bytestring >= 0.11 && < 0.13
+    , case-insensitive >= 1.2 && < 1.3
+    , http-client >= 0.7 && < 0.8
+    , paymos-sdk
+    , text >= 2.0 && < 2.2
+    , time >= 1.12 && < 1.15

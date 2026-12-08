@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: GHC ${{ matrix.ghc }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ghc: ["9.4.8", "9.6.6", "9.8.4"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup GHC and Cabal
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: "3.10.3.0"
+
+      - name: Update Cabal package index
+        run: cabal update
+
+      - name: Check package metadata (Hackage readiness)
+        run: cabal check
+
+      - name: Build library and tests with -Werror
+        run: cabal build --enable-tests --ghc-options="-Werror"
+
+      - name: Run conformance and security test suite
+        run: cabal test --test-show-details=direct --ghc-options="-Werror"
+
+      - name: Build Haddock documentation
+        run: cabal haddock
+
+      - name: Build source distribution tarball
+        run: cabal sdist
